@@ -20,6 +20,9 @@
 # production
 /build
 
+# database locale
+/data/
+
 # misc
 .DS_Store
 *.pem
