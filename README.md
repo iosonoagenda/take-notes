@@ -33,6 +33,17 @@ yarn build
 yarn start
 ```
 
+### Usarla come app desktop (PWA)
+
+L'app è una PWA installabile, quindi può essere usata come applicazione desktop senza wrapper nativi:
+
+1. Avvia il server (`yarn dev`, oppure `yarn build && yarn start`).
+2. Apri [http://localhost:3000](http://localhost:3000) con Chrome o Edge.
+3. Clicca l'icona **Installa app** nella barra degli indirizzi (o menu ⋮ → *Installa Take Notes*).
+4. Si apre in una finestra dedicata e compare nel menu applicazioni del sistema.
+
+Nota: il server Next.js deve essere in esecuzione perché l'app possa caricarsi; non c'è un service worker con cache offline.
+
 Altri comandi:
 
 ```bash
