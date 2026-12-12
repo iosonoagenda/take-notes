@@ -15,7 +15,7 @@ const MAX_TITLE_LENGTH = 200;
 const MAX_CONTENT_LENGTH = 500_000;
 
 export async function createNoteAction(): Promise<void> {
-  const note = createNote();
+  const note = await createNote();
   revalidatePath("/");
   redirect(`/notes/${note.id}/edit`);
 }
@@ -35,7 +35,7 @@ export async function saveNoteAction(input: {
   const contentText =
     mode === "rich" ? htmlToText(contentHtml) : raw.trim();
 
-  const note = updateNote(id, { title, contentHtml, contentText, mode });
+  const note = await updateNote(id, { title, contentHtml, contentText, mode });
   if (!note) throw new Error("Nota non trovata");
 
   revalidatePath("/");
@@ -46,7 +46,7 @@ export async function deleteNoteAction(
   id: string,
   redirectAfterDelete: boolean,
 ): Promise<void> {
-  deleteNote(id);
+  await deleteNote(id);
   revalidatePath("/");
   if (redirectAfterDelete) redirect("/");
 }
@@ -55,7 +55,7 @@ export async function togglePinAction(
   id: string,
   pinned: boolean,
 ): Promise<void> {
-  setNotePinned(id, pinned);
+  await setNotePinned(id, pinned);
   revalidatePath("/");
   revalidatePath(`/notes/${id}`);
 }

@@ -54,7 +54,7 @@ async function NotesSection({
 
   const { q } = await searchParams;
   const query = typeof q === "string" ? q : "";
-  const notes = listNotes(query);
+  const notes = await listNotes(query);
 
   return (
     <section className="mt-8 flex flex-1 flex-col gap-4">

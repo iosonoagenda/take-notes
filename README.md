@@ -44,6 +44,29 @@ L'app è una PWA installabile, quindi può essere usata come applicazione deskto
 
 Nota: il server Next.js deve essere in esecuzione perché l'app possa caricarsi; non c'è un service worker con cache offline.
 
+## Deploy su Vercel
+
+Su Vercel il filesystem è effimero e non condiviso tra le istanze serverless: **SQLite su disco non può persistere i dati**. L'app quindi usa [Turso](https://turso.tech) (SQLite gestito, compatibile libSQL) quando è disponibile `TURSO_DATABASE_URL`, e torna a SQLite locale in sviluppo.
+
+1. Crea un database Turso (dashboard su [turso.tech](https://turso.tech) oppure CLI):
+
+   ```bash
+   turso db create take-notes
+   turso db show take-notes --url        # es. libsql://take-notes-xxxx.turso.io
+   turso db tokens create take-notes     # token di accesso
+   ```
+
+2. Su Vercel, in *Settings → Environment Variables*, aggiungi:
+
+   | Variabile | Valore |
+   | --- | --- |
+   | `TURSO_DATABASE_URL` | l'URL del database (`libsql://…`) |
+   | `TURSO_AUTH_TOKEN` | il token appena creato |
+
+3. Ridistribuisci il progetto: le tabelle vengono create automaticamente al primo accesso.
+
+Senza queste variabili su Vercel l'app mostra un errore esplicito. Le note del database locale (`data/notes.db`) non vengono trasferite automaticamente su Turso.
+
 Altri comandi:
 
 ```bash

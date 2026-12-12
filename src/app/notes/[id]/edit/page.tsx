@@ -22,7 +22,7 @@ async function NoteEditContent({
   await connection();
 
   const { id } = await params;
-  const note = getNote(id);
+  const note = await getNote(id);
   if (!note) notFound();
 
   return <NoteEditor key={note.id} note={note} />;

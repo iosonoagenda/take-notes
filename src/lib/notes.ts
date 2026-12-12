@@ -20,56 +20,52 @@ const COLUMNS =
 
 function toNote(row: NoteRow): Note {
   return {
-    id: row.id,
-    title: row.title,
-    contentHtml: row.content_html,
-    contentText: row.content_text,
+    id: String(row.id),
+    title: String(row.title),
+    contentHtml: String(row.content_html),
+    contentText: String(row.content_text),
     mode: row.mode === "simple" ? "simple" : "rich",
-    pinned: row.pinned === 1,
-    createdAt: row.created_at,
-    updatedAt: row.updated_at,
+    pinned: Number(row.pinned) === 1,
+    createdAt: String(row.created_at),
+    updatedAt: String(row.updated_at),
   };
 }
 
-export function listNotes(query?: string): Note[] {
-  const db = getDb();
+export async function listNotes(query?: string): Promise<Note[]> {
+  const db = await getDb();
   const trimmed = query?.trim();
   const rows = trimmed
-    ? db
-        .prepare(
-          `SELECT ${COLUMNS} FROM notes
-           WHERE title LIKE ? OR content_text LIKE ?
-           ORDER BY pinned DESC, updated_at DESC`,
-        )
-        .all(`%${trimmed}%`, `%${trimmed}%`)
-    : db
-        .prepare(
-          `SELECT ${COLUMNS} FROM notes ORDER BY pinned DESC, updated_at DESC`,
-        )
-        .all();
+    ? await db.all(
+        `SELECT ${COLUMNS} FROM notes
+         WHERE title LIKE ? OR content_text LIKE ?
+         ORDER BY pinned DESC, updated_at DESC`,
+        [`%${trimmed}%`, `%${trimmed}%`],
+      )
+    : await db.all(
+        `SELECT ${COLUMNS} FROM notes ORDER BY pinned DESC, updated_at DESC`,
+      );
   return (rows as unknown as NoteRow[]).map(toNote);
 }
 
-export function getNote(id: string): Note | null {
-  const row = getDb()
-    .prepare(`SELECT ${COLUMNS} FROM notes WHERE id = ?`)
-    .get(id);
+export async function getNote(id: string): Promise<Note | null> {
+  const db = await getDb();
+  const row = await db.get(`SELECT ${COLUMNS} FROM notes WHERE id = ?`, [id]);
   return row ? toNote(row as unknown as NoteRow) : null;
 }
 
-export function createNote(): Note {
+export async function createNote(): Promise<Note> {
+  const db = await getDb();
   const id = randomUUID();
   const now = new Date().toISOString();
-  getDb()
-    .prepare(
-      `INSERT INTO notes (id, title, content_html, content_text, mode, pinned, created_at, updated_at)
-       VALUES (?, '', '', '', 'rich', 0, ?, ?)`,
-    )
-    .run(id, now, now);
-  return getNote(id)!;
+  await db.run(
+    `INSERT INTO notes (id, title, content_html, content_text, mode, pinned, created_at, updated_at)
+     VALUES (?, '', '', '', 'rich', 0, ?, ?)`,
+    [id, now, now],
+  );
+  return (await getNote(id))!;
 }
 
-export function updateNote(
+export async function updateNote(
   id: string,
   input: {
     title: string;
@@ -77,33 +73,39 @@ export function updateNote(
     contentText: string;
     mode: NoteMode;
   },
-): Note | null {
+): Promise<Note | null> {
+  const db = await getDb();
   const now = new Date().toISOString();
-  const result = getDb()
-    .prepare(
-      `UPDATE notes
-       SET title = ?, content_html = ?, content_text = ?, mode = ?, updated_at = ?
-       WHERE id = ?`,
-    )
-    .run(
+  const result = await db.run(
+    `UPDATE notes
+     SET title = ?, content_html = ?, content_text = ?, mode = ?, updated_at = ?
+     WHERE id = ?`,
+    [
       input.title,
       input.contentHtml,
       input.contentText,
       input.mode,
       now,
       id,
-    );
-  if (Number(result.changes) === 0) return null;
+    ],
+  );
+  if (result.changes === 0) return null;
   return getNote(id);
 }
 
-export function deleteNote(id: string): boolean {
-  const result = getDb().prepare("DELETE FROM notes WHERE id = ?").run(id);
-  return Number(result.changes) > 0;
+export async function deleteNote(id: string): Promise<boolean> {
+  const db = await getDb();
+  const result = await db.run("DELETE FROM notes WHERE id = ?", [id]);
+  return result.changes > 0;
 }
 
-export function setNotePinned(id: string, pinned: boolean): void {
-  getDb()
-    .prepare("UPDATE notes SET pinned = ? WHERE id = ?")
-    .run(pinned ? 1 : 0, id);
+export async function setNotePinned(
+  id: string,
+  pinned: boolean,
+): Promise<void> {
+  const db = await getDb();
+  await db.run("UPDATE notes SET pinned = ? WHERE id = ?", [
+    pinned ? 1 : 0,
+    id,
+  ]);
 }
