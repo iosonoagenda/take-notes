@@ -17,7 +17,7 @@ const MAX_CONTENT_LENGTH = 500_000;
 export async function createNoteAction(): Promise<void> {
   const note = createNote();
   revalidatePath("/");
-  redirect(`/notes/${note.id}`);
+  redirect(`/notes/${note.id}/edit`);
 }
 
 export async function saveNoteAction(input: {

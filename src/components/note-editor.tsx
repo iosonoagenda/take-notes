@@ -146,10 +146,10 @@ export function NoteEditor({ note }: { note: Note }) {
     scheduleSave();
   };
 
-  const goHome = async () => {
+  const goBack = async () => {
     setLeaving(true);
     await flushRef.current();
-    router.push("/");
+    router.push(`/notes/${note.id}`);
   };
 
   const removeNote = () => {
@@ -181,10 +181,10 @@ export function NoteEditor({ note }: { note: Note }) {
         <div className="mx-auto flex w-full max-w-4xl items-center gap-1.5 px-4 py-3 sm:gap-2 sm:px-6">
           <button
             type="button"
-            onClick={() => void goHome()}
+            onClick={() => void goBack()}
             disabled={leaving}
-            aria-label="Torna alle note"
-            title="Torna alle note"
+            aria-label="Torna alla nota"
+            title="Torna alla nota"
             className="rounded-full p-2 text-muted transition-colors hover:bg-accent-soft hover:text-accent disabled:opacity-40"
           >
             {leaving ? (
