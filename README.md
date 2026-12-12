@@ -1,36 +1,70 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Take Notes
 
-## Getting Started
+App personale per gestire note, costruita con Next.js 16 (App Router), React 19, Tailwind CSS 4 e SQLite.
 
-First, run the development server:
+## Funzionalità
+
+- **Home delle note** (`/`): elenco a card con ricerca su titolo e contenuto, note fissate in cima, eliminazione con conferma.
+- **Dettaglio nota** (`/notes/[id]`): lettura in sola lettura con la formattazione preservata (titoli, grassetto, corsivo, liste, citazioni, codice, link) oppure testo semplice.
+- **Editor** (`/notes/[id]/edit`):
+  - modalità **Formattato** (rich text con [Tiptap](https://tiptap.dev)): grassetto, corsivo, sottolineato, barrato, codice, titoli, liste, citazioni, blocchi di codice, link, undo/redo;
+  - modalità **Testo**: editor lineare per appunti veloci;
+  - autosalvataggio con indicatore di stato, pin ed eliminazione.
+- Le note sono salvate in un database SQLite locale (`data/notes.db`), creato automaticamente al primo avvio.
+
+## Requisiti
+
+- Node.js 24 o superiore (testato con Node 26) per il modulo nativo `node:sqlite`
+- Yarn 4
+
+## Avvio
 
 ```bash
-npm run dev
-# or
+yarn install
 yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Apri [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Per la build di produzione:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+yarn build
+yarn start
+```
 
-## Learn More
+Altri comandi:
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+yarn lint   # ESLint
+yarn tsc --noEmit  # controllo dei tipi
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Struttura del progetto
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+src/
+├── app/
+│   ├── layout.tsx              # layout globale (font, metadata)
+│   ├── page.tsx                # home con elenco e ricerca delle note
+│   ├── globals.css             # tema Tailwind e stili dei contenuti
+│   └── notes/[id]/
+│       ├── page.tsx            # dettaglio della nota
+│       └── edit/page.tsx       # editor della nota
+├── components/                 # card, editor, toolbar, ricerca, bottoni
+└── lib/
+    ├── db.ts                   # connessione SQLite (node:sqlite) e schema
+    ├── notes.ts                # query CRUD sulle note
+    ├── actions.ts              # Server Actions (crea, salva, elimina, pin)
+    ├── sanitize.ts             # sanitizzazione dell'HTML salvato
+    ├── text.ts                 # conversioni testo ↔ HTML
+    ├── format.ts               # formattazione di date e anteprime
+    └── note-types.ts           # tipi condivisi
+```
 
-## Deploy on Vercel
+## Note tecniche
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- L'HTML inviato dal client viene sempre sanitizzato lato server (whitelist di tag e schemi) prima del salvataggio.
+- Il database vive in `data/`, escluso dal controllo versione.
+- Yarn è configurato con `nodeLinker: node-modules` (`.yarnrc.yml`), necessario per la compatibilità di Turbopack.
+- Le pagine usano Cache Components con Partial Prerender: la shell è statica e i dati delle note vengono letti a ogni richiesta.
