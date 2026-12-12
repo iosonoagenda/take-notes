@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { NoteEditor } from "@/components/note-editor";
 import { getNote } from "@/lib/notes";
+import { requireUser } from "@/lib/session";
 
 export default function NoteEditPage({
   params,
@@ -22,7 +23,8 @@ async function NoteEditContent({
   await connection();
 
   const { id } = await params;
-  const note = await getNote(id);
+  const user = await requireUser();
+  const note = await getNote(id, user.id);
   if (!note) notFound();
 
   return <NoteEditor key={note.id} note={note} />;

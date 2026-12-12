@@ -12,6 +12,7 @@ import { DeleteNoteButton } from "@/components/delete-note-button";
 import { PinButton } from "@/components/pin-button";
 import { formatNoteDate, noteTitle } from "@/lib/format";
 import { getNote } from "@/lib/notes";
+import { requireUser } from "@/lib/session";
 
 export default function NoteDetailPage({ params }: PageProps<"/notes/[id]">) {
   return (
@@ -29,7 +30,8 @@ async function NoteDetailContent({
   await connection();
 
   const { id } = await params;
-  const note = await getNote(id);
+  const user = await requireUser();
+  const note = await getNote(id, user.id);
   if (!note) notFound();
 
   return (

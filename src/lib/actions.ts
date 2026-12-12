@@ -9,13 +9,15 @@ import {
   updateNote,
 } from "./notes";
 import { htmlToText, sanitizeNoteHtml } from "./sanitize";
+import { requireUser } from "./session";
 import { textToHtml } from "./text";
 
 const MAX_TITLE_LENGTH = 200;
 const MAX_CONTENT_LENGTH = 500_000;
 
 export async function createNoteAction(): Promise<void> {
-  const note = await createNote();
+  const user = await requireUser();
+  const note = await createNote(user.id);
   revalidatePath("/");
   redirect(`/notes/${note.id}/edit`);
 }
@@ -26,6 +28,8 @@ export async function saveNoteAction(input: {
   content: string;
   mode: string;
 }): Promise<{ updatedAt: string }> {
+  const user = await requireUser();
+
   const id = String(input.id ?? "");
   const title = String(input.title ?? "").slice(0, MAX_TITLE_LENGTH);
   const raw = String(input.content ?? "").slice(0, MAX_CONTENT_LENGTH);
@@ -35,7 +39,12 @@ export async function saveNoteAction(input: {
   const contentText =
     mode === "rich" ? htmlToText(contentHtml) : raw.trim();
 
-  const note = await updateNote(id, { title, contentHtml, contentText, mode });
+  const note = await updateNote(id, user.id, {
+    title,
+    contentHtml,
+    contentText,
+    mode,
+  });
   if (!note) throw new Error("Nota non trovata");
 
   revalidatePath("/");
@@ -46,7 +55,8 @@ export async function deleteNoteAction(
   id: string,
   redirectAfterDelete: boolean,
 ): Promise<void> {
-  await deleteNote(id);
+  const user = await requireUser();
+  await deleteNote(id, user.id);
   revalidatePath("/");
   if (redirectAfterDelete) redirect("/");
 }
@@ -55,7 +65,8 @@ export async function togglePinAction(
   id: string,
   pinned: boolean,
 ): Promise<void> {
-  await setNotePinned(id, pinned);
+  const user = await requireUser();
+  await setNotePinned(id, user.id, pinned);
   revalidatePath("/");
   revalidatePath(`/notes/${id}`);
 }

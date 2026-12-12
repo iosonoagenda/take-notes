@@ -7,8 +7,10 @@ import {
   NoteCardSkeleton,
 } from "@/components/note-card";
 import { SearchInput, SearchInputSkeleton } from "@/components/search-input";
+import { UserMenu } from "@/components/user-menu";
 import { createNoteAction } from "@/lib/actions";
 import { listNotes } from "@/lib/notes";
+import { requireUser } from "@/lib/session";
 
 export default function HomePage({ searchParams }: PageProps<"/">) {
   return (
@@ -28,7 +30,12 @@ export default function HomePage({ searchParams }: PageProps<"/">) {
               </h1>
             </div>
           </div>
-          <NewNoteButton />
+          <div className="flex items-center gap-2">
+            <Suspense fallback={null}>
+              <UserMenu />
+            </Suspense>
+            <NewNoteButton />
+          </div>
         </div>
 
         <Suspense fallback={<SearchInputSkeleton />}>
@@ -52,9 +59,10 @@ async function NotesSection({
   // continuamente, non vanno mai prerenderizzati.
   await connection();
 
+  const user = await requireUser();
   const { q } = await searchParams;
   const query = typeof q === "string" ? q : "";
-  const notes = await listNotes(query);
+  const notes = await listNotes(user.id, query);
 
   return (
     <section className="mt-8 flex flex-1 flex-col gap-4">

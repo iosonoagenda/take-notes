@@ -15,8 +15,24 @@ export interface Db {
 }
 
 const SCHEMA_STATEMENTS = [
+  `CREATE TABLE IF NOT EXISTS users (
+    id TEXT PRIMARY KEY,
+    email TEXT NOT NULL UNIQUE,
+    name TEXT NOT NULL DEFAULT '',
+    image TEXT,
+    password_hash TEXT,
+    created_at TEXT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS sessions (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    expires_at TEXT NOT NULL,
+    created_at TEXT NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS sessions_user_idx ON sessions (user_id)`,
   `CREATE TABLE IF NOT EXISTS notes (
     id TEXT PRIMARY KEY,
+    user_id TEXT,
     title TEXT NOT NULL DEFAULT '',
     content_html TEXT NOT NULL DEFAULT '',
     content_text TEXT NOT NULL DEFAULT '',
@@ -27,6 +43,18 @@ const SCHEMA_STATEMENTS = [
   )`,
   `CREATE INDEX IF NOT EXISTS notes_updated_at_idx ON notes (updated_at DESC)`,
 ];
+
+/** Migrazioni idempotenti per database creati con versioni precedenti. */
+async function migrate(db: Db): Promise<void> {
+  const columns = await db.all("PRAGMA table_info(notes)");
+  const hasUserId = columns.some((column) => column.name === "user_id");
+  if (!hasUserId) {
+    await db.run("ALTER TABLE notes ADD COLUMN user_id TEXT");
+  }
+  await db.run(
+    "CREATE INDEX IF NOT EXISTS notes_user_idx ON notes (user_id, pinned, updated_at)",
+  );
+}
 
 // In sviluppo il modulo può essere valutato più volte (HMR): riusiamo la
 // connessione tramite globalThis per non aprire handle multipli.
@@ -39,7 +67,11 @@ export function getDb(): Promise<Db> {
 
 async function createDb(): Promise<Db> {
   const remoteUrl = process.env.TURSO_DATABASE_URL;
-  if (remoteUrl) return createRemoteDb(remoteUrl);
+  if (remoteUrl) {
+    const db = await createRemoteDb(remoteUrl);
+    await migrate(db);
+    return db;
+  }
 
   if (process.env.VERCEL) {
     throw new Error(
@@ -48,7 +80,9 @@ async function createDb(): Promise<Db> {
     );
   }
 
-  return createLocalDb();
+  const db = await createLocalDb();
+  await migrate(db);
+  return db;
 }
 
 async function createLocalDb(): Promise<Db> {
