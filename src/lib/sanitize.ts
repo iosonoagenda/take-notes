@@ -40,7 +40,7 @@ export function sanitizeNoteHtml(html: string): string {
       a: ["href", "target", "rel"],
       ul: ["data-type"],
       li: ["data-type", "data-checked"],
-      input: ["type", "checked", "disabled"],
+      input: ["type", "checked"],
     },
     allowedSchemes: ["http", "https", "mailto"],
     transformTags: {
@@ -49,12 +49,11 @@ export function sanitizeNoteHtml(html: string): string {
         target: "_blank",
       }),
       // Le checkbox servono solo alle liste di attività: normalizziamo
-      // l'input e lo disabilitiamo nella vista di sola lettura.
+      // l'input (nulla di diverso da una checkbox è ammesso).
       input: (_tagName, attribs) => ({
         tagName: "input",
         attribs: {
           type: "checkbox",
-          disabled: "disabled",
           ...(attribs.checked != null ? { checked: "checked" } : {}),
         },
       }),

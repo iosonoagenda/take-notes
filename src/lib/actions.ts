@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import {
   createNote,
   deleteNote,
+  getNote,
   setNotePinned,
   updateNote,
 } from "./notes";
@@ -49,6 +50,34 @@ export async function saveNoteAction(input: {
 
   revalidatePath("/");
   return { updatedAt: note.updatedAt };
+}
+
+/**
+ * Aggiorna il contenuto HTML di una nota (es. checkbox spuntate dalla
+ * pagina di dettaglio) mantenendo titolo e modalità.
+ */
+export async function updateNoteContentAction(
+  id: string,
+  html: string,
+): Promise<void> {
+  const user = await requireUser();
+  const note = await getNote(id, user.id);
+  if (!note) throw new Error("Nota non trovata");
+
+  const contentHtml = sanitizeNoteHtml(
+    String(html ?? "").slice(0, MAX_CONTENT_LENGTH),
+  );
+  const contentText = htmlToText(contentHtml);
+
+  await updateNote(id, user.id, {
+    title: note.title,
+    contentHtml,
+    contentText,
+    mode: note.mode,
+  });
+
+  revalidatePath("/");
+  revalidatePath(`/notes/${id}`);
 }
 
 export async function deleteNoteAction(

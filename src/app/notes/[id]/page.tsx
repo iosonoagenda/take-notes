@@ -9,6 +9,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { DeleteNoteButton } from "@/components/delete-note-button";
+import { InteractiveNoteContent } from "@/components/interactive-note-content";
 import { PinButton } from "@/components/pin-button";
 import { formatNoteDate, noteTitle } from "@/lib/format";
 import { getNote } from "@/lib/notes";
@@ -98,9 +99,9 @@ async function NoteDetailContent({
                 .
               </p>
             ) : note.mode === "rich" ? (
-              <div
-                className="note-content text-[15px]"
-                dangerouslySetInnerHTML={{ __html: note.contentHtml }}
+              <InteractiveNoteContent
+                noteId={note.id}
+                html={note.contentHtml}
               />
             ) : (
               <p className="text-[15px] leading-relaxed whitespace-pre-wrap">

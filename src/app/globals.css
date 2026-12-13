@@ -205,8 +205,7 @@ body {
 }
 
 .note-content input[type="checkbox"] {
-  cursor: default;
-  pointer-events: none;
+  cursor: pointer;
 }
 
 .tiptap li[data-checked="true"] > div,
