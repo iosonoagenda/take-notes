@@ -12,6 +12,7 @@ import {
   Link2,
   List,
   ListOrdered,
+  ListTodo,
   Quote,
   Redo2,
   Strikethrough,
@@ -69,6 +70,7 @@ export function EditorToolbar({ editor }: { editor: Editor }) {
       h2: editor.isActive("heading", { level: 2 }),
       bulletList: editor.isActive("bulletList"),
       orderedList: editor.isActive("orderedList"),
+      taskList: editor.isActive("taskList"),
       blockquote: editor.isActive("blockquote"),
       codeBlock: editor.isActive("codeBlock"),
       link: editor.isActive("link"),
@@ -162,6 +164,13 @@ export function EditorToolbar({ editor }: { editor: Editor }) {
         onClick={() => chain().toggleOrderedList().run()}
       >
         <ListOrdered className="size-4" />
+      </ToolbarButton>
+      <ToolbarButton
+        label="Lista di attività"
+        active={state.taskList}
+        onClick={() => chain().toggleTaskList().run()}
+      >
+        <ListTodo className="size-4" />
       </ToolbarButton>
       <ToolbarButton
         label="Citazione"

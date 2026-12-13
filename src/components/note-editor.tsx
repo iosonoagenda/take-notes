@@ -1,6 +1,7 @@
 "use client";
 
 import Placeholder from "@tiptap/extension-placeholder";
+import { TaskItem, TaskList } from "@tiptap/extension-list";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import {
@@ -113,6 +114,8 @@ export function NoteEditor({ note }: { note: Note }) {
         link: { openOnClick: false, autolink: true },
       }),
       Placeholder.configure({ placeholder: "Inizia a scrivere…" }),
+      TaskList,
+      TaskItem.configure({ nested: true }),
     ],
     content: note.contentHtml,
     editorProps: {

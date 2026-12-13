@@ -1399,7 +1399,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tiptap/extension-list@npm:3.35.2":
+"@tiptap/extension-list@npm:3.35.2, @tiptap/extension-list@npm:^3.35.2":
   version: 3.35.2
   resolution: "@tiptap/extension-list@npm:3.35.2"
   peerDependencies:
@@ -5073,6 +5073,7 @@ __metadata:
     "@libsql/client": "npm:^0.18.0"
     "@tailwindcss/turbopack": "npm:4.3.3"
     "@tiptap/core": "npm:^3.35.2"
+    "@tiptap/extension-list": "npm:^3.35.2"
     "@tiptap/extension-placeholder": "npm:^3.35.2"
     "@tiptap/extensions": "npm:^3.35.2"
     "@tiptap/pm": "npm:^3.35.2"

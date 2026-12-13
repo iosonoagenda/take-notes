@@ -163,3 +163,54 @@ body {
   height: 0;
   pointer-events: none;
 }
+
+/* Liste di attività (checkbox) */
+.tiptap ul[data-type="taskList"],
+.note-content ul[data-type="taskList"] {
+  list-style: none;
+  padding-left: 0;
+}
+
+.tiptap ul[data-type="taskList"] li,
+.note-content ul[data-type="taskList"] li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.tiptap ul[data-type="taskList"] li > label,
+.note-content ul[data-type="taskList"] li > label {
+  flex: 0 0 auto;
+  margin-top: 0.3em;
+  user-select: none;
+}
+
+.tiptap ul[data-type="taskList"] li > div,
+.note-content ul[data-type="taskList"] li > div {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.tiptap ul[data-type="taskList"] li p,
+.note-content ul[data-type="taskList"] li p {
+  margin: 0;
+}
+
+.tiptap input[type="checkbox"],
+.note-content input[type="checkbox"] {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.note-content input[type="checkbox"] {
+  cursor: default;
+  pointer-events: none;
+}
+
+.tiptap li[data-checked="true"] > div,
+.note-content li[data-checked="true"] > div {
+  opacity: 0.55;
+  text-decoration: line-through;
+}

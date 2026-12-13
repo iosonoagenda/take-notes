@@ -27,6 +27,10 @@ const ALLOWED_TAGS = [
   "li",
   "hr",
   "a",
+  "label",
+  "span",
+  "div",
+  "input",
 ];
 
 export function sanitizeNoteHtml(html: string): string {
@@ -34,12 +38,25 @@ export function sanitizeNoteHtml(html: string): string {
     allowedTags: ALLOWED_TAGS,
     allowedAttributes: {
       a: ["href", "target", "rel"],
+      ul: ["data-type"],
+      li: ["data-type", "data-checked"],
+      input: ["type", "checked", "disabled"],
     },
     allowedSchemes: ["http", "https", "mailto"],
     transformTags: {
       a: sanitizeHtml.simpleTransform("a", {
         rel: "noopener noreferrer nofollow",
         target: "_blank",
+      }),
+      // Le checkbox servono solo alle liste di attività: normalizziamo
+      // l'input e lo disabilitiamo nella vista di sola lettura.
+      input: (_tagName, attribs) => ({
+        tagName: "input",
+        attribs: {
+          type: "checkbox",
+          disabled: "disabled",
+          ...(attribs.checked != null ? { checked: "checked" } : {}),
+        },
       }),
     },
   });
